@@ -45,12 +45,13 @@ function validateSpecs(body){
  if(!source||typeof source!=='object'||Array.isArray(source))throw Error('스펙 형식이 올바르지 않습니다.');
  const count=(v,name)=>{if(!Number.isSafeInteger(v)||v<0||v>1000000)throw Error(name+'은(는) 0 이상 100만 이하의 정수여야 합니다.');return v;};
  const pendant=count(source.pendant,'태양의 펜던트');
- const gems={};for(const level of ['36','38','40','42','44'])gems[level]=count(source.gems?.[level],level+' 젬');
+ const gems={};for(const key of ['체','공','방']){gems[key]={};for(const level of ['36','38','40','42','44'])gems[key][level]=count(source.gems?.[key]?.[level],key+' '+level+' 젬');}
  const materials={};for(const key of ['high','single','extreme','full'])materials[key]=count(source.materials?.[key],key+' 재료');
- const dragon90={};for(const group of ['attributes','types']){
-  const rows=source.dragon90?.[group];if(!Array.isArray(rows)||rows.length>30)throw Error('9.0 드래곤 분류는 30개 이하로 입력하세요.');
-  const names=new Set();dragon90[group]=rows.map(row=>{const name=typeof row?.name==='string'?row.name.trim():'';if(!name||name.length>40||names.has(name))throw Error('9.0 드래곤 분류 이름을 확인하세요.');names.add(name);return {name,count:count(row.count,'9.0 드래곤 보유 수')};});
- }
+ const allowedAttributes=new Set(['땅','물','불','바람','빛','어둠','악몽','황혼','여명']);
+ const allowedTypes=new Set(['체력형','공격형','방어형','체공형','체방형','공방형']);
+ const entries=source.dragon90?.entries;
+ if(!Array.isArray(entries)||entries.length>54)throw Error('9.0 드래곤 분류는 54개 이하로 입력하세요.');
+ const combos=new Set();const dragon90={entries:entries.map(row=>{const attribute=row?.attribute,type=row?.type;if(!allowedAttributes.has(attribute)||!allowedTypes.has(type))throw Error('9.0 드래곤 속성 또는 유형이 올바르지 않습니다.');const combo=attribute+'|'+type;if(combos.has(combo))throw Error('같은 드래곤 조합이 중복되었습니다.');combos.add(combo);return {attribute,type,count:count(row.count,'9.0 드래곤 보유 수')};})};
  if(typeof source.jormungandr!=='boolean')throw Error('요르문간드 클리어 여부를 선택하세요.');
  return {pendant,gems,materials,dragon90,jormungandr:source.jormungandr};
 }
